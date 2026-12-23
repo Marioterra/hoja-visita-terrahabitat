@@ -553,10 +553,12 @@
     var p=dateParts();
     para("En Madrid, a las "+p.hora+" horas del día "+p.dia+" de "+p.mes+" de "+p.anio,11,15,false,null,16);
 
-    ensure(150);
+    /* Firma en el PDF a la mitad de tamaño (140 pt de ancho, alto proporcional),
+       alineada a la izquierda; el recuadro en pantalla no cambia. */
+    var sigW=140, sigH=sigW*sigImg.h/sigImg.w;
+    ensure(sigH+76);
     text("Conforme:",M,y,11,true); y+=18;
     text("Nombre y apellidos (el Cliente): "+d.nombre,M,y,10.5,false); y+=10;
-    var sigW=280, sigH=sigW*sigImg.h/sigImg.w;
     ops.push("q "+sigW.toFixed(1)+" 0 0 "+sigH.toFixed(1)+" "+M+" "+(PH-y-sigH).toFixed(1)+" cm /Im1 Do Q");
     imgObjNeeded=true;
     y+=sigH+6;
