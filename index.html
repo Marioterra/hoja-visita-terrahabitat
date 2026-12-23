@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Hoja de visita Terrahábitat</title>
+<style>
+  :root{
+    --bg:#ece9e6; --sheet:#ffffff; --ink:#24211f; --muted:#6f6862;
+    --brand:#d94e2b; --brand-dark:#b93c1e; --brand-soft:#fdeee9;
+    --line:#ddd5cf; --field:#fffdfc; --error:#b3261e; --ok:#177245;
+    --wa:#1faa55; --wa-dark:#178544;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#171412; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:14px 12px 130px}
+  .sheet{background:var(--sheet);border-radius:18px;overflow:hidden;box-shadow:0 10px 34px rgba(60,30,15,.16)}
+  /* Cabecera */
+  .head{background:linear-gradient(120deg,#e85a35,#cf4423);color:#fff;padding:20px 22px 18px}
+  .head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .head h1{font-size:21px;letter-spacing:.04em;margin:0 0 8px;font-weight:800}
+  .head p{margin:2px 0;font-size:14px;line-height:1.45;color:#ffe9e1}
+  .head a{color:#fff;text-decoration:none}
+  .logo{display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}
+  .logo svg{width:34px;height:34px}
+  .logo span{font-size:21px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .intro{padding:16px 22px 0;color:var(--muted);font-size:14.5px;line-height:1.5}
+  .intro strong{color:var(--ink)}
+  section{padding:18px 22px 4px}
+  h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-dark);margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-size:13.5px;font-weight:650;color:#453f3a}
+  label .req{color:var(--brand)}
+  input,textarea{
+    width:100%;min-height:52px;padding:12px 14px;font-size:16px;color:var(--ink);
+    background:var(--field);border:1.5px solid var(--line);border-radius:12px;outline:none;
+    font-family:inherit;appearance:none;
+  }
+  textarea{min-height:60px;resize:vertical;line-height:1.4}
+  input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  input.invalid,textarea.invalid{border-color:var(--error);box-shadow:0 0 0 3px #fbe9e7}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .clause{font-size:15.5px;line-height:1.65;margin:0 0 14px}
+  .property-box{background:var(--brand-soft);border:1.5px solid #f3c4b4;border-radius:14px;padding:16px}
+  .property-box p{margin:0 0 10px;font-size:15.5px;line-height:1.6}
+  .datetime{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .date-sentence{font-size:16px;line-height:1.6;margin:14px 0 4px}
+  .date-sentence b{border-bottom:2px solid #f0b49f;padding:0 2px}
+  /* Firma */
+  .sig-wrap{position:relative;border:2px dashed #cbb9ae;border-radius:14px;background:#fffdfb;overflow:hidden}
+  .sig-wrap.invalid{border-color:var(--error)}
+  canvas#sig{display:block;width:100%;height:230px;touch-action:none;cursor:crosshair}
+  .sig-placeholder{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;color:#b3a49a;pointer-events:none;text-align:center;padding:20px;
+  }
+  .sig-placeholder .big{font-size:19px;font-weight:650;color:#9c8a7d}
+  .sig-placeholder .small{font-size:13.5px}
+  .sig-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .btn-clear{
+    min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);
+    background:#fff;font-size:14.5px;font-weight:650;color:#453f3a;cursor:pointer;font-family:inherit;
+  }
+  .btn-clear:active{background:#f6f1ed}
+  .sig-name{font-size:14px;color:var(--muted)}
+  .sig-name b{color:var(--ink)}
+  /* Protección de datos */
+  .lopd{font-size:13px;line-height:1.6;color:#4c4641}
+  .lopd p{margin:0 0 10px}
+  .lopd a{color:var(--brand-dark);word-break:break-all}
+  table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:13px;line-height:1.5}
+  caption{text-align:left;font-weight:800;font-size:13px;letter-spacing:.03em;padding:10px 12px;background:#f6f1ed;border:1px solid var(--line);border-bottom:none}
+  th,td{border:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}
+  th{width:30%;background:#fbf8f6;font-weight:700}
+  /* Barra de acciones */
+  .actionbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .actionbar-inner{max-width:820px;margin:0 auto;display:flex;gap:10px}
+  .btn-main{
+    flex:1;min-height:56px;border:none;border-radius:14px;cursor:pointer;font-family:inherit;
+    background:var(--wa);color:#fff;font-size:16.5px;font-weight:750;
+    display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;
+    box-shadow:0 6px 18px rgba(23,133,68,.28);
+  }
+  .btn-main:active{background:var(--wa-dark)}
+  .btn-main svg{width:22px;height:22px;flex:none}
+  .btn-secondary{
+    min-height:56px;padding:12px 18px;border-radius:14px;cursor:pointer;font-family:inherit;
+    border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:650;color:#453f3a;
+  }
+  button:disabled{opacity:.55;cursor:wait}
+  /* Avisos */
+  .notice{display:none;margin:16px 22px 0;border-radius:14px;padding:16px;font-size:15px;line-height:1.55}
+  .notice.show{display:block}
+  .notice.error{background:#fbe9e7;border:1.5px solid #f0b8b2;color:#7c1d16}
+  .notice.success{background:#e7f5ec;border:1.5px solid #a9d8bc;color:#0f4d2c}
+  .notice h3{margin:0 0 6px;font-size:16px}
+  .notice p{margin:0 0 12px}
+  .notice .row{display:flex;gap:10px;flex-wrap:wrap}
+  .notice a.btn-link,.notice button{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;
+    border-radius:12px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit;
+  }
+  .btn-wa-link{background:var(--wa);color:#fff;border:none}
+  .btn-new{background:#fff;color:#0f4d2c;border:1.5px solid #a9d8bc}
+  @media (max-width:560px){
+    .wrap{padding:0 0 130px}
+    .sheet{border-radius:0;box-shadow:none}
+    .head{padding:18px 18px 16px}
+    .head h1{font-size:18px}
+    .logo span{font-size:17px}
+    .logo svg{width:28px;height:28px}
+    section{padding:16px 18px 4px}
+    .intro{padding:14px 18px 0}
+    .grid{grid-template-columns:1fr}
+    .notice{margin:14px 18px 0}
+    th{width:34%}
+    .btn-secondary{padding:12px 13px;font-size:14px}
+    .btn-main{font-size:15.5px}
+  }
+  @media print{
+    .actionbar,.btn-clear,.intro{display:none!important}
+    body{background:#fff}.wrap{padding:0}.sheet{box-shadow:none;border-radius:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="sheet">
+    <header class="head">
+      <div class="head-top">
+        <div>
+          <h1>HOJA DE VISITA – COMPRAVENTA</h1>
+          <p>Dirección: Calle Mohernando nº 6, 28038 Madrid · <a href="tel:+34917475511">91 747 55 11</a></p>
+          <p>Correo Electrónico: <a href="mailto:inmogestionalameda@hotmail.es">inmogestionalameda@hotmail.es</a></p>
+        </div>
+        <div class="logo" aria-label="Terrahábitat">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#fff" stroke-width="3.5"/><path d="M13 25.5 24 15l11 10.5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 23.5V33h13v-9.5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>terrahábitat</span>
+        </div>
+      </div>
+    </header>
+
+    <p class="intro">Rellena tus datos, lee las condiciones y <strong>firma con el dedo</strong> en el recuadro. Al pulsar el botón verde se genera la hoja firmada en PDF para enviarla por WhatsApp a Terrahábitat.</p>
+
+    <div class="notice error" id="errorBox" role="alert"></div>
+    <div class="notice success" id="successBox" role="status"></div>
+
+    <form id="form" novalidate>
+      <section aria-labelledby="h-datos">
+        <h2 id="h-datos">Datos del cliente</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="nombre">D./Dª (nombre y apellidos) <span class="req">*</span></label>
+            <input id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Nombre y apellidos" required>
+          </div>
+          <div class="field full">
+            <label for="direccion">Dirección</label>
+            <input id="direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número, piso, localidad">
+          </div>
+          <div class="field">
+            <label for="dni">D.N.I.</label>
+            <input id="dni" name="dni" type="text" autocomplete="off" placeholder="12345678A">
+          </div>
+          <div class="field">
+            <label for="tel1">Teléfono 1 <span class="req">*</span></label>
+            <input id="tel1" name="tel1" type="tel" autocomplete="tel" inputmode="tel" placeholder="600 000 000" required>
+          </div>
+          <div class="field">
+            <label for="tel2">Teléfono 2</label>
+            <input id="tel2" name="tel2" type="tel" autocomplete="tel" inputmode="tel" placeholder="Opcional">
+          </div>
+          <div class="field">
+            <label for="email1">E-mail 1</label>
+            <input id="email1" name="email1" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.es">
+          </div>
+          <div class="field">
+            <label for="email2">E-mail 2</label>
+            <input id="email2" name="email2" type="email" autocomplete="email" inputmode="email" placeholder="Opcional">
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-inmueble">
+        <h2 id="h-inmueble">Inmueble visitado</h2>
+        <div class="property-box">
+          <p>En adelante “el Cliente”, ha recibido información y ha visitado, sin coste alguno, el inmueble sito en:</p>
+          <div class="field">
+            <label for="inmueble">Dirección del inmueble <span class="req">*</span></label>
+            <textarea id="inmueble" name="inmueble" rows="2" placeholder="Ej.: Piso en Calle …, nº …, planta …, Madrid" required></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-condiciones">
+        <h2 id="h-condiciones">Condiciones</h2>
+        <p class="clause">De forma previa, el Cliente ha sido debidamente informado de que, tan sólo en el momento en que se considere aceptada por la Propiedad una Propuesta de Contrato de Compraventa por él formalmente realizada sobre el citado inmueble (el cual se comercializa en exclusiva por Terrahábitat), deberá abonar a Terrahábitat en concepto de honorarios por los servicios de intermediación inmobiliaria realizados el importe del 4% + I.V.A.</p>
+        <p class="clause">El Cliente se compromete a no poner a disposición de terceros la información sobre los inmuebles recibida y a no realizar actuaciones en fraude de la labor de intermediación inmobiliaria realizada por Terrahábitat. El Cliente autoriza que su nombre y apellidos sean facilitados en su caso, al Propietario del inmueble visitado.</p>
+
+        <div class="datetime">
+          <div class="field">
+            <label for="fecha">Fecha de la visita</label>
+            <input id="fecha" name="fecha" type="date">
+          </div>
+          <div class="field">
+            <label for="hora">Hora</label>
+            <input id="hora" name="hora" type="time">
+          </div>
+        </div>
+        <p class="date-sentence" id="dateSentence"></p>
+        <p class="hint">La fecha y la hora se rellenan automáticamente; puedes corregirlas si hace falta.</p>
+      </section>
+
+      <section aria-labelledby="h-firma">
+        <h2 id="h-firma">Conforme — Firma del cliente <span class="req">*</span></h2>
+        <div class="sig-wrap" id="sigWrap">
+          <canvas id="sig" aria-label="Recuadro para firmar con el dedo"></canvas>
+          <div class="sig-placeholder" id="sigPlaceholder">
+            <span class="big">Firma aquí con el dedo</span>
+            <span class="small">Dibuja tu firma dentro de este recuadro</span>
+          </div>
+        </div>
+        <div class="sig-actions">
+          <span class="sig-name">Nombre y apellidos (el Cliente): <b id="sigName">—</b></span>
+          <button type="button" class="btn-clear" id="clearSig">Borrar firma</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-lopd">
+        <h2 id="h-lopd">Protección de datos</h2>
+        <div class="lopd">
+          <p>En cumplimiento de nuestro ordenamiento jurídico y en especial de la Ley Orgánica 3/2018, de 5 de Diciembre, de Protección de Datos Personales y Garantía de Los Derechos Digitales y el Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo De 27 de Abril de 2016, Relativo a la Protección de las Personas Físicas en lo que Respecta al Tratamiento de Datos Personales y a la Libre Circulación de estos Datos, le informamos que sus datos personales serán incorporados al sistema de tratamiento titularidad Consulting Gesbarajas S.L. (NIF B-87618252), y con domicilio en Calle Mohernando nº 6 Local 1 CP 28038. Madrid, con la finalidad de poder atender los compromisos derivados de la relación que mantenemos con usted, así como de informarle de los distintos servicios que ofrece la empresa.</p>
+          <p>En cumplimiento con la normativa vigente, le informamos que los datos serán conservados durante el periodo necesario para cumplir con los preceptos mencionados con anterioridad, y de acuerdo con la política de privacidad que se pone a su disposición.</p>
+          <p>Se le informa que se procederá a tratar los datos de manera lícita, leal, transparente, adecuada, pertinente, limitada, exacta y actualizada. Es por ello por lo que nos comprometemos a adoptar todas las medidas razonables para que estos se supriman o rectifiquen sin dilación cuando sean inexactos.</p>
+          <p>De acuerdo con los derechos que le confiere la normativa vigente en protección de datos podrá ejercer los derechos de acceso, rectificación, limitación de tratamiento, supresión, portabilidad y oposición al tratamiento de sus datos de carácter personal así como del consentimiento prestado para el tratamiento de los mismos, dirigiéndose su petición a la dirección postal indicada más arriba o al correo electrónico <a href="mailto:lopd@terrahabitat.com">lopd@terrahabitat.com</a></p>
+          <p>Mientras no nos comunique lo contrario, entendemos que los datos proporcionados no han sido modificados, que usted se compromete a notificar cualquier variación y que tenemos su consentimiento para utilizarlos para las finalidades mencionadas. Asimismo, podrá dirigirse a la Autoridad de Control competente para presentar la reclamación que considere oportuna.</p>
+        </div>
+        <table>
+          <caption>INFORMACIÓN BÁSICA SOBRE PROTECCIÓN DE DATOS</caption>
+          <tbody>
+            <tr><th scope="row">Responsable</th><td>Consulting Gesbarajas S.L. NIF B-87618252.<br>Email: lopd@terrahabitat.com.<br>Dirección: Calle Mohernando nº 6 Local 1 CP 28038. Madrid.</td></tr>
+            <tr><th scope="row">Finalidad</th><td>Gestión de la relación mercantil y acciones comerciales</td></tr>
+            <tr><th scope="row">Legitimación</th><td>Consentimiento expreso, ejecución contrato, interés legítimo</td></tr>
+            <tr><th scope="row">Destinatarios</th><td>La propia sociedad y la central de la franquicia Terrahábitat®: Consulting Terrahábitat SL NIF B-87277745</td></tr>
+            <tr><th scope="row">Derechos</th><td>Acceder, rectificar y suprimir datos, así como otros derechos, como se explica en la información adicional</td></tr>
+            <tr><th scope="row">Información adicional</th><td>Puede obtener copia en papel en nuestras oficinas o solicitarla por email a lopd@terrahabitat.com</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </form>
+  </main>
+</div>
+
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <button type="button" class="btn-main" id="sendBtn">
+      <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 2.67C8.68 2.67 2.7 8.65 2.7 16c0 2.36.62 4.66 1.8 6.69L2.6 29.33l6.82-1.79A13.3 13.3 0 0 0 16.04 29.3c7.35 0 13.33-5.98 13.33-13.3 0-3.56-1.39-6.9-3.9-9.42a13.28 13.28 0 0 0-9.43-3.91Zm0 24.23c-2.04 0-4.03-.55-5.77-1.58l-.41-.25-4.28 1.12 1.15-4.17-.27-.43A10.88 10.88 0 0 1 4.8 15.99c0-6.2 5.05-11.25 11.25-11.25 3 0 5.83 1.17 7.95 3.3a11.18 11.18 0 0 1 3.29 7.96c0 6.2-5.05 11.25-11.25 11.25Zm6.17-8.42c-.34-.17-2-1-2.31-1.1-.31-.11-.54-.17-.76.17-.23.34-.88 1.1-1.08 1.33-.2.22-.4.25-.74.08-.34-.17-1.43-.52-2.72-1.68-1-.9-1.69-2-1.88-2.34-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.22-.34.34-.57.11-.23.05-.42-.03-.6-.09-.16-.76-1.84-1.04-2.52-.28-.66-.56-.57-.76-.58h-.65c-.23 0-.6.09-.91.43-.31.34-1.19 1.16-1.19 2.84s1.22 3.3 1.39 3.53c.17.22 2.4 3.66 5.81 5.14.81.35 1.45.56 1.94.72.82.26 1.56.22 2.15.14.66-.1 2-.82 2.29-1.61.28-.79.28-1.47.2-1.61-.09-.14-.32-.23-.66-.4Z"/></svg>
+      Firmar y enviar por WhatsApp
+    </button>
+    <button type="button" class="btn-secondary" id="downloadBtn">Descargar PDF</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WA_NUMBER = "34625622161";
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var $ = function(id){ return document.getElementById(id); };
+  var form = $("form"), errorBox = $("errorBox"), successBox = $("successBox");
+
+  /* ---------- Fecha y hora automáticas ---------- */
+  function pad(n){ return (n<10?"0":"")+n; }
+  function setNow(){
+    var now = new Date();
+    $("fecha").value = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    $("hora").value = pad(now.getHours())+":"+pad(now.getMinutes());
+    updateDateSentence();
+  }
+  function dateParts(){
+    var f = $("fecha").value, h = $("hora").value || "00:00";
+    var d = f ? new Date(f+"T"+h+":00") : new Date();
+    if (isNaN(d)) d = new Date();
+    return { dia:d.getDate(), mes:MESES[d.getMonth()], anio:d.getFullYear(),
+             hora:pad(d.getHours())+":"+pad(d.getMinutes()),
+             iso:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()) };
+  }
+  function updateDateSentence(){
+    var p = dateParts();
+    $("dateSentence").innerHTML = "En Madrid, a las <b>"+p.hora+"</b> horas del día <b>"+p.dia+
+      "</b> de <b>"+p.mes+"</b> de <b>"+p.anio+"</b>";
+  }
+  $("fecha").addEventListener("change", updateDateSentence);
+  $("hora").addEventListener("change", updateDateSentence);
+  setNow();
+
+  $("nombre").addEventListener("input", function(){
+    $("sigName").textContent = this.value.trim() || "—";
+    this.classList.remove("invalid");
+  });
+  ["tel1","inmueble"].forEach(function(id){
+    $(id).addEventListener("input", function(){ this.classList.remove("invalid"); });
+  });
+
+  /* ---------- Firma táctil ---------- */
+  var canvas = $("sig"), ctx = canvas.getContext("2d");
+  var signed = false, drawing = false, last = null, lastMid = null;
+
+  function sizeCanvas(preserve){
+    var prev = null;
+    if (preserve && signed) prev = canvas.toDataURL();
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1a2a6b";
+    if (prev){
+      var img = new Image();
+      img.onload = function(){ ctx.drawImage(img,0,0,rect.width,rect.height); };
+      img.src = prev;
+    }
+  }
+  sizeCanvas(false);
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ sizeCanvas(true); }, 250);
+  });
+
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    return { x:e.clientX-r.left, y:e.clientY-r.top };
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true; last = pos(e); lastMid = last;
+    ctx.beginPath(); ctx.moveTo(last.x,last.y);
+    ctx.lineTo(last.x+0.1,last.y+0.1); ctx.stroke();
+    markSigned();
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if (!drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    var mid = { x:(last.x+p.x)/2, y:(last.y+p.y)/2 };
+    ctx.beginPath(); ctx.moveTo(lastMid.x,lastMid.y);
+    ctx.quadraticCurveTo(last.x,last.y,mid.x,mid.y); ctx.stroke();
+    last = p; lastMid = mid;
+  });
+  function endStroke(){ drawing = false; }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  function markSigned(){
+    if (!signed){
+      signed = true;
+      $("sigPlaceholder").style.display = "none";
+      $("sigWrap").classList.remove("invalid");
+    }
+  }
+  function clearSignature(){
+    var r = canvas.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,r.height);
+    signed = false;
+    $("sigPlaceholder").style.display = "flex";
+  }
+  $("clearSig").addEventListener("click", clearSignature);
+
+  /* ---------- Validación ---------- */
+  function collect(){
+    return {
+      nombre:$("nombre").value.trim(), direccion:$("direccion").value.trim(),
+      dni:$("dni").value.trim(), tel1:$("tel1").value.trim(), tel2:$("tel2").value.trim(),
+      email1:$("email1").value.trim(), email2:$("email2").value.trim(),
+      inmueble:$("inmueble").value.trim()
+    };
+  }
+  function validate(d){
+    var problems = [];
+    if (!d.nombre){ problems.push({id:"nombre",msg:"el nombre y apellidos"}); }
+    if (!d.tel1 || d.tel1.replace(/\D/g,"").length < 9){ problems.push({id:"tel1",msg:"un teléfono 1 válido"}); }
+    if (!d.inmueble){ problems.push({id:"inmueble",msg:"el inmueble visitado"}); }
+    if (!signed){ problems.push({id:"sigWrap",msg:"la firma del cliente"}); }
+    return problems;
+  }
+  function showError(html){
+    errorBox.innerHTML = html; errorBox.classList.add("show");
+    successBox.classList.remove("show");
+    errorBox.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
+  /* ---------- Generador PDF (sin dependencias) ---------- */
+  var measureCtx = document.createElement("canvas").getContext("2d");
+  function textWidth(s,size,bold){
+    measureCtx.font = (bold?"bold ":"")+size+"px Helvetica, Arial, sans-serif";
+    return measureCtx.measureText(s).width;
+  }
+  function wrapText(s,size,bold,maxW){
+    var words = String(s).split(/\s+/), lines = [], line = "";
+    words.forEach(function(w){
+      var test = line ? line+" "+w : w;
+      if (textWidth(test,size,bold) > maxW && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [""];
+  }
+  function pdfEscape(s){
+    var map = {"€":"\u0080","“":'"',"”":'"',"‘":"'","’":"'","–":"-","—":"-","…":"...","•":"-"};
+    s = String(s).replace(/[€"“”‘’–—…•]/g, function(c){ return map[c] || c; });
+    return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  }
+  function latin1Bytes(str){
+    var out = new Uint8Array(str.length);
+    for (var i=0;i<str.length;i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  function signatureImageData(){
+    /* Recorta la firma a su trazo para que en el PDF no quede un hueco enorme */
+    var sx=0, sy=0, sw=canvas.width, sh=canvas.height;
+    try{
+      var full = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      var minX=canvas.width, minY=canvas.height, maxX=-1, maxY=-1;
+      for (var yy=0; yy<canvas.height; yy++){
+        for (var xx=0; xx<canvas.width; xx++){
+          if (full[(yy*canvas.width+xx)*4+3] > 10){
+            if (xx<minX) minX=xx; if (xx>maxX) maxX=xx;
+            if (yy<minY) minY=yy; if (yy>maxY) maxY=yy;
+          }
+        }
+      }
+      if (maxX >= 0){
+        var pad = 24;
+        sx = Math.max(0,minX-pad); sy = Math.max(0,minY-pad);
+        sw = Math.min(canvas.width-sx, maxX-minX+1+pad*2);
+        sh = Math.min(canvas.height-sy, maxY-minY+1+pad*2);
+      }
+    }catch(e){}
+    var scale = Math.min(640/sw, 360/sh, 2);
+    var W = Math.max(40,Math.round(sw*scale)), H = Math.max(30,Math.round(sh*scale));
+    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
+    var t = tmp.getContext("2d");
+    t.fillStyle = "#ffffff"; t.fillRect(0,0,W,H);
+    t.drawImage(canvas,sx,sy,sw,sh,0,0,W,H);
+    /* JPEG incrustado (DCTDecode): el PDF pesa unos pocos KB */
+    try{
+      var url = tmp.toDataURL("image/jpeg",0.88);
+      var b64 = url.split(",")[1];
+      if (b64){
+        var bin = atob(b64), bytes = new Uint8Array(bin.length);
+        for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+        if (bytes[0]===0xff && bytes[1]===0xd8)
+          return { w:W, h:H, bytes:bytes, filter:" /Filter /DCTDecode" };
+      }
+    }catch(e){}
+    var data = t.getImageData(0,0,W,H).data;
+    var rgb = new Uint8Array(W*H*3);
+    for (var i2=0,j=0;i2<data.length;i2+=4,j+=3){
+      rgb[j]=data[i2]; rgb[j+1]=data[i2+1]; rgb[j+2]=data[i2+2];
+    }
+    return { w:W, h:H, bytes:rgb, filter:"" };
+  }
+
+  function buildPdf(d){
+    var PW=595.28, PH=841.89, M=48, CW=PW-2*M;
+    var pages=[], ops=null, y=0, imgObjNeeded=false;
+    var sigImg = signatureImageData();
+
+    function newPage(){ ops=[]; pages.push(ops); y=M; }
+    function ensure(h){ if (y+h > PH-42) newPage(); }
+    function rect(x,yTop,w,h,fill){
+      ops.push(fill+" "+x.toFixed(1)+" "+(PH-yTop-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f");
+    }
+    function strokeRect(x,yTop,w,h,color,lw){
+      ops.push(color+" "+(lw||0.7)+" w "+x.toFixed(1)+" "+(PH-yTop-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re S");
+    }
+    function line(x1,yTop,x2,color){
+      ops.push((color||"0.75 0.72 0.70")+" RG 0.7 w "+x1.toFixed(1)+" "+(PH-yTop).toFixed(1)+" m "+x2.toFixed(1)+" "+(PH-yTop).toFixed(1)+" l S");
+    }
+    function text(s,x,yTop,size,bold,color){
+      ops.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf "+(color||"0.14 0.13 0.12")+" rg "+
+        x.toFixed(1)+" "+(PH-yTop-size).toFixed(1)+" Td ("+pdfEscape(s)+") Tj ET");
+    }
+    function para(s,size,leading,bold,color,spaceAfter){
+      var lines = wrapText(s,size,bold,CW);
+      ensure(lines.length*leading + (spaceAfter||0));
+      lines.forEach(function(l){ text(l,M,y,size,bold,color); y+=leading; });
+      y += (spaceAfter||0);
+    }
+    function fieldRow(pairs){
+      ensure(30);
+      var gap=18, colW=(CW-gap*(pairs.length-1))/pairs.length;
+      pairs.forEach(function(p,i){
+        var x=M+i*(colW+gap);
+        var label=p[0], value=p[1]||"";
+        text(label,x,y,9.5,true,"0.35 0.32 0.30");
+        var lw=textWidth(label,9.5,true);
+        var vlines=wrapText(value,11,false,colW-lw-6);
+        if (value) text(vlines[0],x+lw+5,y-1,11,false);
+        line(x,y+14,x+colW);
+        for (var k=1;k<vlines.length;k++){ y+=14; text(vlines[k],x+lw+5,y-1,11,false); }
+      });
+      y+=26;
+    }
+
+    newPage();
+    /* Cabecera */
+    rect(M,y,CW,58,"0.85 0.31 0.17 rg");
+    text("HOJA DE VISITA - COMPRAVENTA",M+14,y+9,13,true,"1 1 1");
+    text("Dirección: Calle Mohernando nº 6  28038 Madrid  91 747 55 11",M+14,y+27,9.5,false,"1 0.92 0.89");
+    text("Correo Electrónico inmogestionalameda@hotmail.es",M+14,y+41,9.5,false,"1 0.92 0.89");
+    var brand="terrahábitat";
+    text(brand,PW-M-14-textWidth(brand,15,true),y+18,15,true,"1 1 1");
+    y+=76;
+
+    fieldRow([["D./Dª:",d.nombre]]);
+    fieldRow([["Dirección:",d.direccion]]);
+    fieldRow([["D.N.I.:",d.dni],["Teléfono 1:",d.tel1],["Teléfono 2:",d.tel2]]);
+    fieldRow([["E-mail 1:",d.email1],["E-mail 2:",d.email2]]);
+    y+=4;
+
+    para("En adelante \u201Cel Cliente\u201D, ha recibido información y ha visitado, sin coste alguno, el inmueble sito en:",11,15,false,null,4);
+    var inmLines=wrapText(d.inmueble,12,true,CW);
+    ensure(inmLines.length*16+10);
+    inmLines.forEach(function(l){ text(l,M,y,12,true); y+=16; });
+    line(M,y+2,M+CW); y+=18;
+
+    para("De forma previa, el Cliente ha sido debidamente informado de que, tan sólo en el momento en que se considere aceptada por la Propiedad una Propuesta de Contrato de Compraventa por él formalmente realizada sobre el citado inmueble (el cual se comercializa en exclusiva por Terrahábitat), deberá abonar a Terrahábitat en concepto de honorarios por los servicios de intermediación inmobiliaria realizados el importe del 4% + I.V.A.",10.5,14.5,false,null,10);
+    para("El Cliente se compromete a no poner a disposición de terceros la información sobre los inmuebles recibida y a no realizar actuaciones en fraude de la labor de intermediación inmobiliaria realizada por Terrahábitat. El Cliente autoriza que su nombre y apellidos sean facilitados en su caso, al Propietario del inmueble visitado.",10.5,14.5,false,null,12);
+
+    var p=dateParts();
+    para("En Madrid, a las "+p.hora+" horas del día "+p.dia+" de "+p.mes+" de "+p.anio,11,15,false,null,16);
+
+    ensure(150);
+    text("Conforme:",M,y,11,true); y+=18;
+    text("Nombre y apellidos (el Cliente): "+d.nombre,M,y,10.5,false); y+=10;
+    var sigW=280, sigH=sigW*sigImg.h/sigImg.w;
+    ops.push("q "+sigW.toFixed(1)+" 0 0 "+sigH.toFixed(1)+" "+M+" "+(PH-y-sigH).toFixed(1)+" cm /Im1 Do Q");
+    imgObjNeeded=true;
+    y+=sigH+6;
+    line(M,y,M+sigW); y+=24;
+
+    /* Protección de datos */
+    var lopd=[
+      "En cumplimiento de nuestro ordenamiento jurídico y en especial de la Ley Orgánica 3/2018, de 5 de Diciembre, de Protección de Datos Personales y Garantía de Los Derechos Digitales y el Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo De 27 de Abril de 2016, Relativo a la Protección de las Personas Físicas en lo que Respecta al Tratamiento de Datos Personales y a la Libre Circulación de estos Datos, le informamos que sus datos personales serán incorporados al sistema de tratamiento titularidad Consulting Gesbarajas S.L. (NIF B-87618252), y con domicilio en Calle Mohernando nº 6 Local 1 CP 28038. Madrid, con la finalidad de poder atender los compromisos derivados de la relación que mantenemos con usted, así como de informarle de los distintos servicios que ofrece la empresa.",
+      "En cumplimiento con la normativa vigente, le informamos que los datos serán conservados durante el periodo necesario para cumplir con los preceptos mencionados con anterioridad, y de acuerdo con la política de privacidad que se pone a su disposición.",
+      "Se le informa que se procederá a tratar los datos de manera lícita, leal, transparente, adecuada, pertinente, limitada, exacta y actualizada. Es por ello por lo que nos comprometemos a adoptar todas las medidas razonables para que estos se supriman o rectifiquen sin dilación cuando sean inexactos.",
+      "De acuerdo con los derechos que le confiere la normativa vigente en protección de datos podrá ejercer los derechos de acceso, rectificación, limitación de tratamiento, supresión, portabilidad y oposición al tratamiento de sus datos de carácter personal así como del consentimiento prestado para el tratamiento de los mismos, dirigiéndose su petición a la dirección postal indicada más arriba o al correo electrónico lopd@terrahabitat.com",
+      "Mientras no nos comunique lo contrario, entendemos que los datos proporcionados no han sido modificados, que usted se compromete a notificar cualquier variación y que tenemos su consentimiento para utilizarlos para las finalidades mencionadas. Asimismo, podrá dirigirse a la Autoridad de Control competente para presentar la reclamación que considere oportuna."
+    ];
+    lopd.forEach(function(t){ para(t,8,10.5,false,"0.30 0.28 0.26",7); });
+    y+=4;
+
+    /* Tabla */
+    var rows=[
+      ["Responsable","Consulting Gesbarajas S.L. NIF B-87618252. Email: lopd@terrahabitat.com. Dirección: Calle Mohernando nº 6 Local 1 CP 28038. Madrid."],
+      ["Finalidad","Gestión de la relación mercantil y acciones comerciales"],
+      ["Legitimación","Consentimiento expreso, ejecución contrato, interés legítimo"],
+      ["Destinatarios","La propia sociedad y la central de la franquicia Terrahábitat®: Consulting Terrahábitat SL NIF B-87277745"],
+      ["Derechos","Acceder, rectificar y suprimir datos, así como otros derechos, como se explica en la información adicional"],
+      ["Información adicional","Puede obtener copia en papel en nuestras oficinas o solicitarla por email a lopd@terrahabitat.com"]
+    ];
+    var col1=140, col2=CW-col1;
+    ensure(24);
+    rect(M,y,CW,20,"0.96 0.94 0.92 rg");
+    strokeRect(M,y,CW,20,"0.80 0.76 0.73 RG");
+    text("INFORMACIÓN BÁSICA SOBRE PROTECCIÓN DE DATOS",M+8,y+5,8.5,true);
+    y+=20;
+    rows.forEach(function(r){
+      var l1=wrapText(r[0],8.5,true,col1-16);
+      var l2=wrapText(r[1],8.5,false,col2-16);
+      var h=Math.max(l1.length,l2.length)*11+10;
+      ensure(h);
+      strokeRect(M,y,col1,h,"0.80 0.76 0.73 RG");
+      strokeRect(M+col1,y,col2,h,"0.80 0.76 0.73 RG");
+      l1.forEach(function(l,i){ text(l,M+8,y+5+i*11,8.5,true); });
+      l2.forEach(function(l,i){ text(l,M+col1+8,y+5+i*11,8.5,false); });
+      y+=h;
+    });
+
+    /* Ensamblado del PDF */
+    var objects=[]; /* índice 0 = objeto 1 */
+    function addObj(bytes){ objects.push(bytes); return objects.length; }
+    /* 1 catálogo (relleno), 2 páginas (relleno), 3/4 fuentes, 5 imagen */
+    addObj(latin1Bytes("")); addObj(latin1Bytes(""));
+    var f1=addObj(latin1Bytes("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
+    var f2=addObj(latin1Bytes("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
+    var imgId=0;
+    if (imgObjNeeded){
+      var imgHead=latin1Bytes("<< /Type /XObject /Subtype /Image /Width "+sigImg.w+" /Height "+sigImg.h+
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8"+sigImg.filter+" /Length "+sigImg.bytes.length+" >>\nstream\n");
+      var imgTail=latin1Bytes("\nendstream");
+      var imgBytes=new Uint8Array(imgHead.length+sigImg.bytes.length+imgTail.length);
+      imgBytes.set(imgHead,0); imgBytes.set(sigImg.bytes,imgHead.length);
+      imgBytes.set(imgTail,imgHead.length+sigImg.bytes.length);
+      imgId=addObj(imgBytes);
+    }
+    var pageIds=[];
+    pages.forEach(function(pageOps){
+      var content=latin1Bytes(pageOps.join("\n"));
+      var cHead=latin1Bytes("<< /Length "+content.length+" >>\nstream\n");
+      var cTail=latin1Bytes("\nendstream");
+      var cBytes=new Uint8Array(cHead.length+content.length+cTail.length);
+      cBytes.set(cHead,0); cBytes.set(content,cHead.length); cBytes.set(cTail,cHead.length+content.length);
+      var contentId=addObj(cBytes);
+      var resources="<< /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >>"+
+        (imgId?" /XObject << /Im1 "+imgId+" 0 R >>":"")+" >>";
+      var pageId=addObj(latin1Bytes("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+
+        "] /Resources "+resources+" /Contents "+contentId+" 0 R >>"));
+      pageIds.push(pageId);
+    });
+    objects[0]=latin1Bytes("<< /Type /Catalog /Pages 2 0 R >>");
+    objects[1]=latin1Bytes("<< /Type /Pages /Kids ["+pageIds.map(function(i){return i+" 0 R";}).join(" ")+
+      "] /Count "+pageIds.length+" >>");
+
+    var chunks=[], offsets=[], pos=0;
+    function push(bytes){ chunks.push(bytes); pos+=bytes.length; }
+    push(latin1Bytes("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"));
+    objects.forEach(function(bytes,i){
+      offsets[i]=pos;
+      push(latin1Bytes((i+1)+" 0 obj\n")); push(bytes); push(latin1Bytes("\nendobj\n"));
+    });
+    var xrefPos=pos;
+    var xref="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+    offsets.forEach(function(o){
+      var s=String(o); while(s.length<10) s="0"+s;
+      xref+=s+" 00000 n \n";
+    });
+    xref+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+    push(latin1Bytes(xref));
+
+    var total=chunks.reduce(function(a,c){return a+c.length;},0);
+    var out=new Uint8Array(total), at=0;
+    chunks.forEach(function(c){ out.set(c,at); at+=c.length; });
+    return new Blob([out],{type:"application/pdf"});
+  }
+
+  function fileName(d){
+    var p=dateParts();
+    var slug=d.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    return "hoja-de-visita-"+p.iso+(slug?"-"+slug:"")+".pdf";
+  }
+  function summary(d){
+    var p=dateParts();
+    return "Hoja de visita Terrahábitat firmada.\nCliente: "+d.nombre+"\nTeléfono: "+d.tel1+
+      "\nInmueble: "+d.inmueble+"\nFecha: "+p.dia+" de "+p.mes+" de "+p.anio+", "+p.hora+" h";
+  }
+  function download(blob,name){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  }
+  function showSuccess(html){
+    successBox.innerHTML=html; successBox.classList.add("show");
+    errorBox.classList.remove("show");
+    var nb=$("newSheetBtn");
+    if (nb) nb.addEventListener("click", newSheet);
+    successBox.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function waLink(d){
+    return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(summary(d)+"\n\nAdjunto la hoja firmada en PDF.");
+  }
+  function successHtml(title,body,d){
+    return "<h3>"+title+"</h3><p>"+body+"</p><div class='row'>"+
+      "<a class='btn-link btn-wa-link' href='"+waLink(d)+"' target='_blank' rel='noopener'>Abrir WhatsApp (625 622 161)</a>"+
+      "<button type='button' class='btn-new' id='newSheetBtn'>Nueva hoja</button></div>";
+  }
+
+  function prepare(){
+    var d=collect(), problems=validate(d);
+    document.querySelectorAll(".invalid").forEach(function(el){ el.classList.remove("invalid"); });
+    if (problems.length){
+      problems.forEach(function(p){ $(p.id).classList.add("invalid"); });
+      showError("<h3>Falta completar la hoja</h3><p>Antes de enviar, completa: "+
+        problems.map(function(p){return p.msg;}).join(", ")+".</p>");
+      var first=$(problems[0].id);
+      first.scrollIntoView({behavior:"smooth",block:"center"});
+      if (first.tagName==="INPUT"||first.tagName==="TEXTAREA") setTimeout(function(){first.focus();},400);
+      return null;
+    }
+    return d;
+  }
+
+  $("sendBtn").addEventListener("click", function(){
+    var d=prepare(); if(!d) return;
+    var btn=this; btn.disabled=true;
+    var blob, name=fileName(d);
+    try{ blob=buildPdf(d); }
+    catch(err){ btn.disabled=false; showError("<h3>No se ha podido generar el PDF</h3><p>Vuelve a intentarlo. Si sigue fallando, usa el botón «Descargar PDF».</p>"); return; }
+    var file=null;
+    try{ file=new File([blob],name,{type:"application/pdf"}); }catch(e){}
+    var canShareFile = file && navigator.share && navigator.canShare && navigator.canShare({files:[file]});
+    if (canShareFile){
+      navigator.share({files:[file],title:"Hoja de visita Terrahábitat",text:summary(d)})
+        .then(function(){
+          btn.disabled=false;
+          showSuccess(successHtml("Hoja enviada",
+            "Elige WhatsApp y el contacto <b>625 622 161</b> en la pantalla de compartir para que la hoja firmada llegue a Terrahábitat. Si ya la has enviado, puedes empezar una nueva hoja.",d));
+        })
+        .catch(function(err){
+          btn.disabled=false;
+          if (err && err.name==="AbortError") return; /* el usuario canceló */
+          download(blob,name);
+          showSuccess(successHtml("PDF descargado",
+            "No se ha podido abrir el envío directo, así que la hoja firmada se ha descargado en el móvil. Abre WhatsApp con el botón de abajo y adjunta el PDF descargado.",d));
+        });
+    } else {
+      btn.disabled=false;
+      download(blob,name);
+      showSuccess(successHtml("PDF descargado",
+        "Este navegador no permite adjuntar el PDF directamente, así que la hoja firmada se ha descargado en el móvil. Abre WhatsApp con el botón de abajo (625 622 161) y adjunta el PDF descargado.",d));
+    }
+  });
+
+  $("downloadBtn").addEventListener("click", function(){
+    var d=prepare(); if(!d) return;
+    try{
+      download(buildPdf(d),fileName(d));
+      showSuccess(successHtml("PDF descargado",
+        "La hoja firmada se ha guardado en el móvil. Puedes enviarla por WhatsApp al 625 622 161 adjuntando el archivo descargado.",d));
+    }catch(err){
+      showError("<h3>No se ha podido generar el PDF</h3><p>Vuelve a intentarlo en unos segundos.</p>");
+    }
+  });
+
+  function newSheet(){
+    form.reset();
+    clearSignature();
+    $("sigName").textContent="—";
+    document.querySelectorAll(".invalid").forEach(function(el){ el.classList.remove("invalid"); });
+    errorBox.classList.remove("show"); successBox.classList.remove("show");
+    setNow();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+})();
+</script>
+</body>
+</html>
