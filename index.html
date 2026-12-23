@@ -554,15 +554,17 @@
     para("En Madrid, a las "+p.hora+" horas del día "+p.dia+" de "+p.mes+" de "+p.anio,11,15,false,null,16);
 
     /* Firma en el PDF a la mitad de tamaño (140 pt de ancho, alto proporcional),
-       alineada a la izquierda; el recuadro en pantalla no cambia. */
-    var sigW=140, sigH=sigW*sigImg.h/sigImg.w;
-    ensure(sigH+76);
+       alineada a la izquierda; el recuadro en pantalla no cambia.
+       La línea bajo la firma conserva su ancho completo original (280 pt),
+       sin acortarse con la imagen. */
+    var sigW=140, sigH=sigW*sigImg.h/sigImg.w, sigLineW=280;
+    ensure(sigH+82);
     text("Conforme:",M,y,11,true); y+=18;
-    text("Nombre y apellidos (el Cliente): "+d.nombre,M,y,10.5,false); y+=10;
+    text("Nombre y apellidos (el Cliente): "+d.nombre,M,y,10.5,false); y+=16;
     ops.push("q "+sigW.toFixed(1)+" 0 0 "+sigH.toFixed(1)+" "+M+" "+(PH-y-sigH).toFixed(1)+" cm /Im1 Do Q");
     imgObjNeeded=true;
     y+=sigH+6;
-    line(M,y,M+sigW); y+=24;
+    line(M,y,M+sigLineW); y+=24;
 
     /* Protección de datos */
     var lopd=[
